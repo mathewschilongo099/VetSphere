@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SESSION_COOKIE, hasValidCronSecret, verifySessionToken } from '@/lib/auth';
 
+// TEMPORARY MAINTENANCE MODE. While on, every public page shows the
+// "We're upgrading" screen (src/app/maintenance/page.tsx) with a 503 status.
+// /api routes and the secret admin dashboard keep working. To reopen the site
+// set the MAINTENANCE_MODE environment variable to "false" (or change this
+// line) and redeploy.
+const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE !== 'false';
+
 // The dashboard lives at this secret URL (src/app/72251156/admin). The old
 // /admin URL is hidden (404) so nobody can find it by guessing. The password
 // login on the dashboard page still applies.
@@ -90,6 +97,19 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(new URL('/404', request.url));
   }
 
+  // Maintenance mode: every public page shows the upgrade screen. A 503 tells
+  // search engines the downtime is temporary.
+  if (
+    MAINTENANCE_MODE &&
+    !matchesPrefix(pathname, ['/api']) &&
+    !matchesPrefix(pathname, ['/maintenance'])
+  ) {
+    return NextResponse.rewrite(new URL('/maintenance', request.url), {
+      status: 503,
+      headers: { 'Retry-After': '86400', 'Cache-Control': 'no-store' },
+    });
+  }
+
   if (matchesPrefix(pathname, PUBLIC_API_PREFIXES)) {
     const retryAfter = checkRateLimit(clientIp(request), pathname);
     if (retryAfter !== null) {
@@ -116,5 +136,13 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/:path*', '/admin', '/admin/:path*', '/72251156/:path*'],
+  matcher: [
+    '/api/:path*',
+    '/admin',
+    '/admin/:path*',
+    '/72251156/:path*',
+    // Public pages for maintenance mode. Static files (anything with a dot,
+    // like robots.txt, ads.txt, images) and /_next assets are left alone.
+    '/((?!api/|admin|72251156|_next/|.*\\..*).*)',
+  ],
 };
