@@ -1,5 +1,6 @@
 export type Tab =
   | 'dashboard'
+  | 'maintenance'
   | 'write'
   | 'manage'
   | 'taxonomy'

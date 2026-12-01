@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import maintenance from '@/content/maintenance.json';
 
 export const metadata: Metadata = {
   title: 'VetSphere is being upgraded',
@@ -6,9 +7,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Shown to every visitor while MAINTENANCE_MODE is on (see src/middleware.ts).
-// The fixed full-screen wrapper sits above the site header/footer from the
-// root layout so only this message is visible.
+// Shown to every visitor while maintenance mode is on (see middleware.ts at
+// the project root). The message comes from src/content/maintenance.json,
+// which you edit from the admin dashboard (Maintenance tab). The fixed
+// full-screen wrapper sits above the site header/footer from the root layout
+// so only this message is visible.
 export default function MaintenancePage() {
   return (
     <div
@@ -26,6 +29,7 @@ export default function MaintenancePage() {
           'radial-gradient(circle at 20% 20%, #065f46 0%, #0f172a 55%, #020617 100%)',
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        overflowY: 'auto',
       }}
     >
       <style>{`
@@ -71,7 +75,7 @@ export default function MaintenancePage() {
             fontSize: 'clamp(2.4rem, 8vw, 4.8rem)',
             lineHeight: 1.05,
             fontWeight: 800,
-            margin: '0 0 20px',
+            margin: '0 0 24px',
           }}
         >
           We’re{' '}
@@ -91,32 +95,20 @@ export default function MaintenancePage() {
           style={{
             fontSize: 'clamp(1.05rem, 2.6vw, 1.35rem)',
             lineHeight: 1.6,
-            color: '#f1f5f9',
-            fontWeight: 600,
+            color: '#e2e8f0',
             maxWidth: 620,
-            margin: '0 auto 14px',
+            margin: '0 auto',
+            whiteSpace: 'pre-line',
           }}
         >
-          Thank you for visiting VetSphere.
-        </p>
-        <p
-          style={{
-            fontSize: 'clamp(1.05rem, 2.6vw, 1.35rem)',
-            lineHeight: 1.6,
-            color: '#cbd5e1',
-            maxWidth: 620,
-            margin: '0 auto 14px',
-          }}
-        >
-          We’re upgrading the site to give you better, more reliable veterinary
-          information. We’ll be back very soon.
+          {maintenance.message}
         </p>
 
         <div
           style={{
             height: 6,
             maxWidth: 320,
-            margin: '32px auto 14px',
+            margin: '36px auto 0',
             borderRadius: 99,
             background: '#1e293b',
             overflow: 'hidden',
@@ -133,10 +125,6 @@ export default function MaintenancePage() {
             }}
           />
         </div>
-
-        <p style={{ fontSize: '0.9rem', color: '#64748b', marginTop: 26 }}>
-          Please check back shortly. We appreciate your patience and support.
-        </p>
       </main>
     </div>
   );

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import AiTab from '@/app/admin/components/AiTab';
 import DashboardTab from '@/app/admin/components/DashboardTab';
 import LogsTab from '@/app/admin/components/LogsTab';
+import MaintenanceTab from '@/app/admin/components/MaintenanceTab';
 import ManageTab from '@/app/admin/components/ManageTab';
 import MediaTab from '@/app/admin/components/MediaTab';
 import NewsTab from '@/app/admin/components/NewsTab';
@@ -18,6 +19,7 @@ import { useArticles } from '@/app/admin/components/useArticles';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'dashboard', label: '📊 Dashboard' },
+  { id: 'maintenance', label: '🚧 Maintenance' },
   { id: 'write', label: '✍️ Write' },
   { id: 'manage', label: '🗂️ Articles' },
   { id: 'taxonomy', label: '🏷️ Tags' },
@@ -192,6 +194,8 @@ export default function AdminPage() {
               onEdit={openEditor}
             />
           )}
+
+          {tab === 'maintenance' && <MaintenanceTab />}
 
           {/* Kept mounted (just hidden) so a generated article that is not published yet survives switching tabs. */}
           <div hidden={tab !== 'write'}>
