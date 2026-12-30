@@ -116,6 +116,11 @@ export async function middleware(request: NextRequest) {
     });
   }
 
+  // Everything outside /api is a public page. Only API routes need a login.
+  if (!matchesPrefix(pathname, ['/api'])) {
+    return NextResponse.next();
+  }
+
   if (matchesPrefix(pathname, PUBLIC_API_PREFIXES)) {
     const retryAfter = checkRateLimit(clientIp(request), pathname);
     if (retryAfter !== null) {
